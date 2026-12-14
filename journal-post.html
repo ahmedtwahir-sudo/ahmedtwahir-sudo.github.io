@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="css/style.css"><meta name="description" content="Read the latest from the ShikaDeal Journal."><title>Journal — ShikaDeal</title></head><body class="storefront-theme"><header class="site-header"><nav class="nav"><a class="logo" href="index.html">SHIKADEAL</a><div class="nav-links"><a href="guides.html">Guides</a><a href="journal.html" aria-current="page">Journal</a><a href="about.html">About</a></div></nav></header><main class="post-page"><a class="back-link" href="journal.html">← BACK TO THE JOURNAL</a><div id="article-container"><div class="post-message"><h1>Loading…</h1><p>Loading the article.</p></div></div></main><footer><div class="footer-inner"><div><div class="footer-logo">SHIKADEAL</div><div class="footer-meta footer-tagline">GOOD FINDS. USEFUL THINGS. MADE WITH CARE.</div><div class="footer-links"><a href="guides.html">Guides</a><a href="journal.html">Journal</a><a href="about.html#contact">Contact</a></div></div><div class="footer-meta footer-right">KILIFI, KENYA<br>© <span class="footer-year"></span></div></div></footer><script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script><script>
+const container=document.getElementById('article-container');
+const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+const fmt=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('en-KE',{day:'numeric',month:'long',year:'numeric'})};
+function message(title,text){container.innerHTML=`<div class="post-message"><h1>${esc(title)}</h1><p>${esc(text)}</p><a class="btn" href="journal.html">Back to the Journal</a></div>`}
+function render(post){
+  const content=post.content||post.body||post.description||post.excerpt||'';
+  const words=String(content).trim().split(/\s+/).filter(Boolean).length;
+  const mins=Math.max(1,Math.round(words/200));
+  const meta=[fmt(post.date),`${mins} min read`].filter(Boolean).join(' · ');
+  const label=(Array.isArray(post.categories)&&post.categories[0])||'Journal';
+  const art=document.createElement('article');art.className='post';
+  art.innerHTML=`<div class="post-header"><p class="eyebrow">${esc(label)}</p><h1 class="post-title">${esc(post.title||'Untitled article')}</h1><p class="post-meta">${esc(meta)}</p></div>${post.coverImage?`<img class="post-cover" src="${esc(post.coverImage)}" alt="${esc(post.title||'Article cover')}" decoding="async">`:''}<div class="post-body"></div><div class="post-cta"></div>`;
+  const body=art.querySelector('.post-body');
+  if(window.marked&&window.DOMPurify){
+    body.innerHTML=DOMPurify.sanitize(marked.parse(content,{breaks:true}));
+    body.querySelectorAll('a[href^="http"]').forEach(a=>{a.target='_blank';a.rel='noopener noreferrer'});
+  }else{
+    String(content).split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean).forEach(t=>{const p=document.createElement('p');p.textContent=t;body.appendChild(p)});
+  }
+  const cta=art.querySelector('.post-cta');
+  if(post.ctaLink&&/^(https?:\/\/|[a-z0-9_\-\/.]+\.html)/i.test(post.ctaLink)){
+    const external=/^https?:\/\//i.test(post.ctaLink);
+    const a=document.createElement('a');a.className='btn';a.href=post.ctaLink;a.textContent=post.ctaText||'Continue →';
+    if(external){a.target='_blank';a.rel='noopener noreferrer'}
+    cta.appendChild(a);
+  }
+  const back=document.createElement('a');back.className='text-link';back.href='journal.html';back.textContent='← BACK TO THE JOURNAL';cta.appendChild(back);
+  container.innerHTML='';container.appendChild(art);
+  document.title=`${post.title||'Journal'} — ShikaDeal`;
+}
+(async()=>{
+  const id=new URLSearchParams(location.search).get('id');
+  if(!id){message('Article not found','No article was specified in the link.');return}
+  try{
+    const r=await fetch('data/blog.json?v='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw Error('journal');
+    const posts=await r.json();
+    if(!Array.isArray(posts))throw Error('journal');
+    const post=posts.find(x=>String(x.id)===String(id));
+    if(!post){message('Article not found','The article you are looking for does not exist.');return}
+    if(post.status!=='published'){message('Article unavailable','This article is not currently published.');return}
+    render(post);
+  }catch(e){console.error(e);message('Journal temporarily unavailable','We are having trouble loading this article. Please try again shortly.')}
+})();
+document.querySelector('.footer-year').textContent=new Date().getFullYear();</script></body></html>
