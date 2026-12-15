@@ -1,16 +1,115 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#ffffff"><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="css/style.css"><meta name="description" content="Practical PDF guides for buying, selling and owning things with confidence — from ShikaDeal."><title>Guides — ShikaDeal</title></head><body class="storefront-theme"><header class="site-header"><nav class="nav"><a class="logo" href="index.html">SHIKADEAL</a><div class="nav-links"><a href="guides.html" aria-current="page">Guides</a><a href="journal.html">Journal</a><a href="about.html">About</a></div></nav></header><main class="catalogue-page"><div class="head"><div><p class="eyebrow">SHIKADEAL GUIDES</p><h1>Guides.</h1><p class="catalogue-lead">Practical guides for buying, selling and owning things with confidence.</p></div><p id="count">Loading…</p></div><div id="grid" class="guide-list"></div></main><footer><div class="footer-inner"><div><div class="footer-logo">SHIKADEAL</div><div class="footer-meta footer-tagline">GOOD FINDS. USEFUL THINGS. MADE WITH CARE.</div><div class="footer-links"><a href="guides.html">Guides</a><a href="journal.html">Journal</a><a href="about.html#contact">Contact</a></div></div><div class="footer-meta footer-right">KILIFI, KENYA<br>© <span class="footer-year"></span></div></div></footer><script>
-const grid=document.getElementById('grid'),count=document.getElementById('count');
-const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
-const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
-fetch('data/guides.json?v='+Date.now()).then(r=>{if(!r.ok)throw Error('guides');return r.json()}).then(items=>{
-  items=(Array.isArray(items)?items:[]).filter(x=>x.status==='published').sort((a,b)=>Number(!!b.featured)-Number(!!a.featured)||new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
-  count.textContent=`${items.length} ${items.length===1?'guide':'guides'}`;
-  grid.innerHTML=items.length?items.map(g=>{
-    const preview=safeUrl(g.previewUrl),buy=safeUrl(g.url),main=preview||buy||'';
-    const label=`${g.badge?esc(g.badge)+' · ':''}${esc(g.type||'PDF')} GUIDE`;
-    const cover=g.coverImage?(main?`<a class="guide-row-cover" href="${esc(main)}" target="_blank" rel="noopener"><img src="${esc(g.coverImage)}" alt="${esc(g.title)}" loading="lazy"></a>`:`<div class="guide-row-cover"><img src="${esc(g.coverImage)}" alt="${esc(g.title)}" loading="lazy"></div>`):'';
-    const title=main?`<a href="${esc(main)}" target="_blank" rel="noopener">${esc(g.title||'Untitled guide')}</a>`:esc(g.title||'Untitled guide');
-    return `<article class="guide-row">${cover}<div class="guide-row-body"><p class="eyebrow">${label}</p><h2>${title}</h2><p class="guide-row-desc">${esc(g.description||'')}</p><div class="guide-row-meta"><strong class="guide-price">KSh ${Number(g.price||0).toLocaleString('en-KE')}</strong><span class="guide-format">${esc(g.type||'PDF')}</span></div><div class="guide-row-actions">${preview?`<a class="btn alt" href="${esc(preview)}" target="_blank" rel="noopener">Read free preview ↗</a>`:''}${buy?`<a class="btn" href="${esc(buy)}" target="_blank" rel="noopener">Get the full guide ↗</a>`:''}</div></div></article>`;
-  }).join(''):'<div class="empty">No published guides yet.</div>';
-}).catch(()=>{count.textContent='';grid.innerHTML='<div class="empty">The guides are temporarily unavailable. Please try again shortly.</div>'});
-document.querySelector('.footer-year').textContent=new Date().getFullYear();</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="favicon.ico" />
+    <link rel="stylesheet" href="css/style.css" />
+    <meta
+      name="description"
+      content="Practical PDF guides for buying, selling and owning things with confidence — from ShikaDeal."
+    />
+    <title>Guides — ShikaDeal</title>
+  </head>
+  <body class="storefront-theme">
+    <header class="site-header">
+      <nav class="nav">
+        <a class="logo" href="index.html">SHIKADEAL</a>
+        <div class="nav-links">
+          <a href="guides.html" aria-current="page">Guides</a
+          ><a href="journal.html">Journal</a><a href="about.html">About</a>
+        </div>
+      </nav>
+    </header>
+    <main class="storefront">
+      <section class="storefront-intro compact">
+        <p class="eyebrow">SHIKADEAL GUIDES</p>
+        <h1>
+          Practical guides for buying, selling and owning things with
+          confidence.
+        </h1>
+      </section>
+      <div class="section-heading">
+        <br />
+        <p id="count">Loading...</p>
+      </div>
+      <div id="grid" class="guide-list"></div>
+    </main>
+    <footer>
+      <div class="footer-inner">
+        <div>
+          <div class="footer-logo">SHIKADEAL</div>
+          <div class="footer-meta footer-tagline">
+            GOOD FINDS. USEFUL THINGS. MADE WITH CARE.
+          </div>
+          <div class="footer-links">
+            <a href="guides.html">Guides</a><a href="journal.html">Journal</a
+            ><a href="about.html#contact">Contact</a>
+          </div>
+        </div>
+        <div class="footer-meta footer-right">
+          KILIFI, KENYA<br />© <span class="footer-year"></span>
+        </div>
+      </div>
+    </footer>
+    <script>
+      const grid = document.getElementById("grid"),
+        count = document.getElementById("count");
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#039;",
+            })[m],
+        );
+      const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
+      fetch("data/guides.json?v=" + Date.now())
+        .then((r) => {
+          if (!r.ok) throw Error("guides");
+          return r.json();
+        })
+        .then((items) => {
+          items = (Array.isArray(items) ? items : [])
+            .filter((x) => x.status === "published")
+            .sort(
+              (a, b) =>
+                Number(!!b.featured) - Number(!!a.featured) ||
+                new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0),
+            );
+          count.textContent = `${items.length} ${items.length === 1 ? "guide" : "guides"}`;
+          grid.innerHTML = items.length
+            ? items
+                .map((g) => {
+                  const preview = safeUrl(g.previewUrl),
+                    buy = safeUrl(g.url),
+                    main = preview || buy || "";
+                  const label = `${g.badge ? esc(g.badge) + " · " : ""}${esc(g.type || "PDF")} GUIDE`;
+                  const cover = g.coverImage
+                    ? main
+                      ? `<a class="guide-row-cover" href="${esc(main)}" target="_blank" rel="noopener"><img src="${esc(g.coverImage)}" alt="${esc(g.title)}" loading="lazy"></a>`
+                      : `<div class="guide-row-cover"><img src="${esc(g.coverImage)}" alt="${esc(g.title)}" loading="lazy"></div>`
+                    : "";
+                  const title = main
+                    ? `<a href="${esc(main)}" target="_blank" rel="noopener">${esc(g.title || "Untitled guide")}</a>`
+                    : esc(g.title || "Untitled guide");
+                  return `<article class="guide-row">${cover}<div class="guide-row-body"><p class="eyebrow">${label}</p><h2>${title}</h2><p class="guide-row-desc">${esc(g.description || "")}</p><div class="guide-row-meta"><strong class="guide-price">KSh ${Number(g.price || 0).toLocaleString("en-KE")}</strong><span class="guide-format">${esc(g.type || "PDF")}</span></div><div class="guide-row-actions">${preview ? `<a class="btn alt" href="${esc(preview)}" target="_blank" rel="noopener">Read free preview ↗</a>` : ""}${buy ? `<a class="btn" href="${esc(buy)}" target="_blank" rel="noopener">Get the full guide ↗</a>` : ""}</div></div></article>`;
+                })
+                .join("")
+            : '<div class="empty">No published guides yet.</div>';
+        })
+        .catch(() => {
+          count.textContent = "";
+          grid.innerHTML =
+            '<div class="empty">The guides are temporarily unavailable. Please try again shortly.</div>';
+        });
+      document.querySelector(".footer-year").textContent =
+        new Date().getFullYear();
+    </script>
+  </body>
+</html>
